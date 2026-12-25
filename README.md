@@ -3,8 +3,7 @@
 [![CI](https://github.com/typefoundry/letterpress-twig/actions/workflows/ci.yml/badge.svg)](https://github.com/typefoundry/letterpress-twig/actions/workflows/ci.yml) [![PHPStan level 6](https://img.shields.io/badge/PHPStan-level%206-brightgreen.svg)](phpstan.dist.neon) [![PHP 8.2 | 8.3 | 8.4](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](composer.json) [![Twig 3.21+](https://img.shields.io/badge/Twig-3.21%2B-bacf29.svg)](composer.json)
 
 > [!WARNING]
-> **An independent open source package. Not affiliated with or endorsed by the Twig project.** It is not published
-> on Packagist: install it from a local path repository.
+> **An independent open source package. Not affiliated with or endorsed by the Twig project.**
 
 HTML e-mails of components in Twig, without a framework: the tags of the components (`<Button>`, `<Section>`),
 their look in your CSS, the themes as CSS, the e-mails found among the templates by their syntax. The core is
@@ -57,7 +56,7 @@ $html = $renderer->render(new WelcomeEmail(name: 'Ann', url: 'https://example.co
 
 ## Resources
 
-- [Components](../letterpress-twig-docs/components.md): every tag, and the CSS it reads
-- [Guide](../letterpress-twig-docs/index.md#without-symfony): the builder, themes, your own components, substitutions
+- [Components](https://typefoundry.github.io/letterpress-twig-docs/components.html): every tag, and the CSS it reads
+- [Guide](https://typefoundry.github.io/letterpress-twig-docs/#without-symfony): the builder, themes, your own components, substitutions
 - [Examples](examples): eight steps, `php examples/01-hello/render.php`
 - [Changelog](CHANGELOG.md)

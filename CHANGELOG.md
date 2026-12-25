@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 1.0.0
 
 -   The web-types of a package linked by Composer from outside the project lead to its files through `vendor/`
 -   The class of a `<Row>` reaches the columns with a class of their own too: its `border-top` or `box-shadow` was lost there
