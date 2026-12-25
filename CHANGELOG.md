@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 1.1.0
+
+-   The places of the tags in the compiled templates, for the preview (`TagTrace`)
+
 ## 1.0.0
 
 -   The web-types of a package linked by Composer from outside the project lead to its files through `vendor/`

@@ -12,9 +12,11 @@ use Typefoundry\Letterpress\Css\CssProviderInterface;
 use Typefoundry\Letterpress\Css\ThemeCssProvider;
 use Typefoundry\Letterpress\Email\AsEmail;
 use Typefoundry\Letterpress\Infrastructure\Css\Tailwind\TailwindCssProvider;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Theme\Theme;
 use Typefoundry\Letterpress\Twig\BuiltinTemplates;
+use Typefoundry\Letterpress\Twig\EmailComponentExtension;
 use Typefoundry\Letterpress\Twig\EmailEnvironmentFactory;
 use Typefoundry\Letterpress\Twig\EmailRenderer;
 use Typefoundry\Letterpress\Twig\EmailRendererBuilder;
@@ -121,6 +123,20 @@ final class EmailRendererTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('<Html syntax="simpel">: no such template engine');
         $renderer->render('wrong.html.twig');
+    }
+
+    public function testTheTraceOfTheTagsIsForThePreviewOnly(): void
+    {
+        $source = '<Html><Body>{% for name in ["Ann", "Tim"] %}<Badge>{{ name }}</Badge>{% endfor %}</Body></Html>';
+        $renderer = $this->engine(['email.html.twig' => $source, 'components/Badge.html.twig' => '<Text>{{ content }}</Text>']);
+        $trace = $renderer->getTwig()->getExtension(EmailComponentExtension::class)->getTagTrace();
+        $place = TagTrace::id($source, (int) strpos($source, '<Badge>'));
+
+        $traced = $trace->during(static fn (): string => $renderer->render('email.html.twig'));
+        // The <Text> of the component and the tag of the component itself, the outer one first
+        self::assertSame(2, preg_match_all('/<p data-lp-tag="'.$place.' \w+-0"[^>]*>(?:Ann|Tim)</', $traced));
+        self::assertSame($renderer->render('email.html.twig'), preg_replace('/ data-lp-tag="[^"]*"/', '', $traced));
+        self::assertStringNotContainsString('data-lp-tag', $renderer->render('email.html.twig'));
     }
 
     public function testObjectWithoutAsEmail(): void

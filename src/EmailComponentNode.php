@@ -26,6 +26,7 @@ final class EmailComponentNode extends Node implements NodeOutputInterface
         int $embeddedTemplateIndex,
         ?AbstractExpression $props,
         int $lineno,
+        ?string $place = null,
     ) {
         parent::__construct(
             null !== $props ? ['props' => $props] : [],
@@ -33,6 +34,8 @@ final class EmailComponentNode extends Node implements NodeOutputInterface
                 'component' => $component,
                 'embedded_template' => $embeddedTemplateName,
                 'embedded_index' => $embeddedTemplateIndex,
+                // Of the tag in its template: TagTrace
+                'place' => $place,
             ],
             $lineno,
         );
@@ -84,7 +87,9 @@ final class EmailComponentNode extends Node implements NodeOutputInterface
             ->repr($this->getAttribute('embedded_index'))
             ->raw(")->unwrap()->render(\$__email_body);\n")
             ->outdent()
-            ->write("});\n")
+            ->write('}, ')
+            ->repr($this->getAttribute('place'))
+            ->raw(");\n")
             ->outdent()
             ->write("} else {\n")
             ->indent()
@@ -97,7 +102,9 @@ final class EmailComponentNode extends Node implements NodeOutputInterface
             ->raw(")->unwrap();\n")
             // {{ content }} and {{ slots.x }} in the template of the component
             ->write(\sprintf('$%1$s = $%2$s->withSlots($%1$s, $%3$s);', $componentContext, $extension, $component)."\n")
-            ->write(\sprintf("yield from \$%s->yield(\$%s);\n", $component, $componentContext))
+            ->write(\sprintf('yield from $%s->traced($%s->yield($%s), ', $extension, $component, $componentContext))
+            ->repr($this->getAttribute('place'))
+            ->raw(");\n")
             ->outdent()
             ->write("}\n")
             ->outdent()

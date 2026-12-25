@@ -26,6 +26,7 @@ use Typefoundry\Letterpress\Rendering\RenderContext;
 use Typefoundry\Letterpress\Rendering\RendersHtml;
 use Typefoundry\Letterpress\Rendering\Sizes;
 use Typefoundry\Letterpress\Rendering\Stack;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 use Typefoundry\Letterpress\Syntax\DataEscaper;
 use Typefoundry\Letterpress\Syntax\SubstitutionWriter;
 use Typefoundry\Letterpress\TemplateSyntax;
@@ -77,6 +78,8 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
 
     private readonly ComponentProfiler $componentProfiler;
 
+    private readonly TagTrace $tagTrace;
+
     private readonly Themes $themes;
 
     /** @var \WeakMap<Environment, TemplateWrapper> */
@@ -105,6 +108,7 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
         private readonly MarkdownRenderer $markdownRenderer = new MarkdownRenderer(),
     ) {
         $this->componentProfiler = new ComponentProfiler();
+        $this->tagTrace = new TagTrace();
         $this->themes = Themes::of($theme);
         $this->propsPipeline = new PropsPipeline($this->themes, $this->warnings);
         $this->propsChecker = $this->propsPipeline->checker();
@@ -181,10 +185,11 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
      *
      * @param array<string, mixed>                   $context of createComponentContext()
      * @param \Closure(array<string, mixed>): string $body    renders the body with a context
+     * @param string|null                            $place   of its tag: TagTrace::id()
      *
      * @internal
      */
-    public function renderPhpComponent(RendersHtml $component, array $context, \Closure $body): string
+    public function renderPhpComponent(RendersHtml $component, array $context, \Closure $body, ?string $place = null): string
     {
         $layout = [];
         foreach (self::INHERITED_VARIABLES as $name => $variable) {
@@ -230,7 +235,46 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
         ));
 
         // The gap of the box around above it
-        return Stack::before($class, $layout[RenderContext::STACK], $component).$html;
+        return Stack::before($class, $layout[RenderContext::STACK], $component).$this->tagTrace->mark($html, $place);
+    }
+
+    /**
+     * Called by the compiled EmailComponentNode with what the template of a component prints.
+     *
+     * @param iterable<scalar|\Stringable|null> $output
+     * @param string|null                       $place  of its tag: TagTrace::id()
+     *
+     * @return iterable<scalar|\Stringable|null>
+     *
+     * @internal
+     */
+    public function traced(iterable $output, ?string $place): iterable
+    {
+        if (null === $place || !$this->tagTrace->isOn()) {
+            return $output;
+        }
+        // Without "use_yield" the nodes of an extension of the application may echo
+        $level = ob_get_level();
+        ob_start();
+        try {
+            foreach ($output as $data) {
+                echo $data;
+            }
+
+            return [$this->tagTrace->mark((string) ob_get_clean(), $place)];
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
+
+    /**
+     * Shows which tag has made which element, for the preview.
+     */
+    public function getTagTrace(): TagTrace
+    {
+        return $this->tagTrace;
     }
 
     /**

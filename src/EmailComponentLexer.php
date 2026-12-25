@@ -22,7 +22,7 @@ final class EmailComponentLexer extends Lexer
     public function tokenize(Source $source): TokenStream
     {
         return parent::tokenize(new Source(
-            $this->preLexer->preLex($source->getCode(), $source),
+            $this->preLexer->preLex($source->getCode(), $source, true),
             $source->getName(),
             $source->getPath(),
         ));

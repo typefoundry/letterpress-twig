@@ -9,7 +9,7 @@ use Twig\Token;
 use Twig\TokenParser\AbstractTokenParser;
 
 /**
- * {% email_component 'Name' with { props } %} ... {% end_email_component %}, written by ComponentPreLexer
+ * {% email_component 'Name' 'place' with { props } %} ... {% end_email_component %}, written by ComponentPreLexer
  * from <Name>. Works as "embed": the body is a template that extends the template of the component,
  * so its blocks ("content" and <twig:block>) replace the blocks of the component template.
  */
@@ -24,6 +24,7 @@ final class EmailComponentTokenParser extends AbstractTokenParser
         $line = $token->getLine();
 
         $name = (string) $stream->expect(Token::STRING_TYPE)->getValue();
+        $place = $stream->nextIf(Token::STRING_TYPE)?->getValue();
         $props = $stream->nextIf(Token::NAME_TYPE, 'with') ? $this->parser->parseExpression() : null;
         $stream->expect(Token::BLOCK_END_TYPE);
 
@@ -54,6 +55,7 @@ final class EmailComponentTokenParser extends AbstractTokenParser
             (int) $module->getAttribute('index'),
             $props,
             $line,
+            null !== $place ? (string) $place : null,
         );
     }
 

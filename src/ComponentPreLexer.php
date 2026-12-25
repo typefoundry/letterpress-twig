@@ -4,6 +4,7 @@ namespace Typefoundry\Letterpress\Twig;
 
 use Twig\Error\SyntaxError;
 use Twig\Source;
+use Typefoundry\Letterpress\Rendering\TagTrace;
 
 /**
  * Rewrites the HTML-like syntax of an e-mail template into Twig before it is tokenized:
@@ -67,6 +68,8 @@ final class ComponentPreLexer
     private int $length = 0;
     private int $line = 1;
     private ?Source $source = null;
+    /** Whether the places of the tags are written: TagTrace::id() */
+    private bool $places = false;
 
     /**
      * Open <twig:...> tags, the innermost last; "columns": the <twig:Column> children of a Row.
@@ -108,9 +111,11 @@ final class ComponentPreLexer
     }
 
     /**
+     * @param bool $places the place of each component in the template too, for TagTrace
+     *
      * @throws SyntaxError
      */
-    public function preLex(string $code, ?Source $source = null): string
+    public function preLex(string $code, ?Source $source = null, bool $places = false): string
     {
         $code = str_replace(["\r\n", "\r"], "\n", $code);
         $hasTags = false;
@@ -130,6 +135,7 @@ final class ComponentPreLexer
         $this->length = \strlen($code);
         $this->line = 1;
         $this->source = $source;
+        $this->places = $places;
         $this->stack = [];
         $this->columnEntries = [];
         $this->controlDepth = 0;
@@ -216,6 +222,7 @@ final class ComponentPreLexer
     private function openTag(string $prefix): string
     {
         $tagLine = $this->line;
+        $start = $this->position;
         $this->position += self::opening('<', $prefix);
         $name = $this->consumeName();
 
@@ -255,9 +262,10 @@ final class ComponentPreLexer
         }
 
         $output .= \sprintf(
-            '{%% %s %s%s%s %%}',
+            '{%% %s %s%s%s%s %%}',
             EmailComponentTokenParser::TAG,
             $this->stringLiteral($name),
+            $this->places ? ' '.$this->stringLiteral(TagTrace::id($this->input, $start)) : '',
             $with,
             $newLines,
         );
