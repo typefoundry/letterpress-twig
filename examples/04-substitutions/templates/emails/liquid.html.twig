@@ -1,0 +1,22 @@
+{#
+    template_engine: liquid. Everything personal comes in the substitutions, the order included:
+    [[ ]] becomes {{ }} and [% %] becomes {% %} of Liquid.
+#}
+<Layout title="Your order">
+    <Heading class="title">Thank you for the order, [[ customer.name | default: "customer" ]]!</Heading>
+
+    <Section>
+        [% for item in order.items %]
+            <Row nostack>
+                <Column class="line">[[ item.name ]]</Column>
+                <Column class="line line-price">[[ item.price ]] EUR</Column>
+            </Row>
+        [% endfor %]
+    </Section>
+
+    [% if order.discount > 0 %]
+        <Text class="muted">Discount: [[ order.discount ]] EUR</Text>
+    [% endif %]
+
+    <Button href="[[ order.tracking_url ]]" class="button">Track the parcel</Button>
+</Layout>

@@ -1,0 +1,72 @@
+{
+    "name": "typefoundry/letterpress-twig",
+    "description": "Letterpress for Twig, without a framework: e-mail templates of <Button> components, found among the templates by their syntax; EmailRendererBuilder renders them into e-mails ready to send",
+    "type": "library",
+    "keywords": [
+        "twig",
+        "components",
+        "email",
+        "html-email",
+        "tailwind"
+    ],
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
+        "twig/twig": "^3.21",
+        "typefoundry/letterpress": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.1",
+        "psr/cache": "^2.0 || ^3.0",
+        "symfony/cache": "^6.4 || ^7.0",
+        "tailwindphp/tailwindphp": "^1.8"
+    },
+    "suggest": {
+        "tailwindphp/tailwindphp": "Tailwind utility classes in e-mail templates, see Typefoundry\\Letterpress\\Infrastructure\\Css\\Tailwind\\TailwindCssProvider",
+        "psr/cache": "A pool for EmailRendererBuilder::setCache(): the e-mails of substitutions built once, the CSS of Tailwind by the classes",
+        "typefoundry/letterpress-bundle": "Symfony: the configuration, the Mailer; with typefoundry/letterpress-dev-bundle a preview of the e-mails, a profiler panel, the commands"
+    },
+    "autoload": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Twig\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Twig\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../letterpress",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}

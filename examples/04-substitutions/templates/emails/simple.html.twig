@@ -1,0 +1,19 @@
+{#
+    template_engine: simple, the template of src/ThankYouEmail.php. One e-mail for all the recipients:
+    - the order is the same for everyone, so it is put in now, by Twig: {{ }}, {% for %};
+    - the name and the tracking link are personal: [[ ]] becomes {{ }} of the mail service.
+#}
+<Layout title="Order #{{ orderNumber }}" syntax="simple">
+    <Heading class="title">Thank you for the order, [[Name|customer]]!</Heading>
+
+    <Section>
+        {% for item in items %}
+            <Row nostack>
+                <Column class="line">{{ item.name }}</Column>
+                <Column class="line line-price">{{ item.price|number_format(2) }} EUR</Column>
+            </Row>
+        {% endfor %}
+    </Section>
+
+    <Button href="[[TrackingUrl]]" class="button">Track the parcel</Button>
+</Layout>

@@ -1,0 +1,11 @@
+{# The frame of the e-mails of this example, see 03-components for how it works #}
+{% props title, syntax = '' -%}
+<Html lang="en" :syntax="syntax">
+    <Head :title="title" />
+    <Body class="page">
+        <Container class="sheet">{{ content }}</Container>
+        <Container class="footer">
+            <Text class="small"><Anchor :href="email_unsubscribe_url()">Unsubscribe</Anchor></Text>
+        </Container>
+    </Body>
+</Html>

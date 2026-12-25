@@ -1,0 +1,8 @@
+{#
+    Any template engine: <Substitution> and email_unsubscribe_url() (in Layout) write the substitution
+    in the syntax given to render().
+#}
+<Layout title="Welcome">
+    <Heading class="title">Hello, <Substitution name="Name" default="customer" />!</Heading>
+    <Text>Your account is ready.</Text>
+</Layout>

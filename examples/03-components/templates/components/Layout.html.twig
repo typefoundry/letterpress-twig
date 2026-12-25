@@ -1,0 +1,21 @@
+{#
+    <Layout title="..." preview="...">
+        the content of the e-mail
+        <Slot name="footer">under the white column</Slot>
+    </Layout>
+
+    The frame every e-mail repeats: the document, the background, the column and the footer.
+#}
+{% props title, preview = '' -%}
+<Html lang="en">
+    <Head :title="title" />
+    <Body class="page">
+        {% if preview %}<Preview>{{ preview }}</Preview>{% endif %}
+
+        <Container class="sheet">{{ content }}</Container>
+
+        {% if slots.footer is not empty %}
+            <Container class="footer">{{ slots.footer }}</Container>
+        {% endif %}
+    </Body>
+</Html>

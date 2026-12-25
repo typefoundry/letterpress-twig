@@ -1,0 +1,73 @@
+{#
+    Responsive layout: a background image, columns that go one under another on phones or 2 in a row, a reversed row,
+    paddings for phones, content for phones or desktops only.
+    The look and the sizes are in email.css, with the tokens of the theme (render.php); the tags have what CSS
+    cannot do: reverse, nostack, wide (a variant of the theme).
+#}
+<Html lang="en">
+    <Head :title="title" />
+    <Body class="page">
+        <Preview>{{ title }}: faster, clearer, yours</Preview>
+
+        <Container class="sheet">
+            {# A background image with the content over it; Outlook gets it as VML #}
+            <Background :image="heroImage" class="hero">
+                <Heading class="hero-title">{{ title }}</Heading>
+                <Button :href="url">See it</Button>
+            </Background>
+
+            <Section class="content">
+                {# 3 columns, shared equally and of the same height; on phones one under another #}
+                <Row class="features">
+                    {% for feature in features %}
+                        <Column>
+                            <Img :src="feature.image" :alt="feature.title" width="60" height="60" class="feature-image" />
+                            <Heading h3 class="feature-title">{{ feature.title }}</Heading>
+                            <Text class="muted">{{ feature.text }}</Text>
+                        </Column>
+                    {% endfor %}
+                </Row>
+
+                <Hr />
+
+                {# The image on the right on desktops, above the text on phones: the order of the template #}
+                <Row reverse class="phones">
+                    <Column class="phones-image">
+                        <Img :src="heroImage" :alt="title" fluid />
+                    </Column>
+                    <Column class="phones-text">
+                        <Heading h3 class="feature-title">Made for phones</Heading>
+                        <Text class="muted">Everything you have on the desktop, in your pocket.</Text>
+                    </Column>
+                </Row>
+
+                {# 4 links: 4 in a row on desktops, 2 × 2 on phones #}
+                <Row class="links">
+                    {% for link in ['Docs', 'Pricing', 'Blog', 'Support'] %}
+                        <Column><Anchor :href="url">{{ link }}</Anchor></Column>
+                    {% endfor %}
+                </Row>
+
+                <Hr />
+
+                {# Side by side on phones too #}
+                <Row nostack>
+                    <Column>Questions? Answer this e-mail.</Column>
+                    <Column class="question-link"><Anchor :href="url">Open →</Anchor></Column>
+                </Row>
+
+                <MobileOnly>
+                    {# wide: a variant, a set of props of the theme #}
+                    <Button :href="url" wide class="outline">Open the app</Button>
+                </MobileOnly>
+                <DesktopOnly>
+                    <Text class="muted">On a phone? The app is faster.</Text>
+                </DesktopOnly>
+            </Section>
+        </Container>
+
+        <Container class="footer">
+            <Text class="small"><Anchor :href="email_unsubscribe_url()">Unsubscribe</Anchor></Text>
+        </Container>
+    </Body>
+</Html>

@@ -1,0 +1,21 @@
+{#
+    template_engine: velocity. Velocity does not clash with Twig: $name and #if(...) are written as they are.
+#}
+<Layout title="Your order">
+    <Heading class="title">Thank you for the order, $!{customer.name}!</Heading>
+
+    <Section>
+        #foreach($item in $order.items)
+            <Row nostack>
+                <Column class="line">$item.name</Column>
+                <Column class="line line-price">$item.price EUR</Column>
+            </Row>
+        #end
+    </Section>
+
+    #if($order.discount > 0)
+        <Text class="muted">Discount: $order.discount EUR</Text>
+    #end
+
+    <Button href="$order.tracking_url" class="button">Track the parcel</Button>
+</Layout>

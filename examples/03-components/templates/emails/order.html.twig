@@ -1,0 +1,22 @@
+{#
+    The template of src/OrderEmail.php: its public properties are the variables, the object is "this".
+    The frame is Layout, the order is OrderSummary, the rest is built-in components.
+#}
+<Layout :title="this.subject" preview="Thank you for the order, {{ customerName }}">
+    <Heading class="title">Thank you for the order, {{ customerName }}!</Heading>
+    <Text class="muted">
+        Order #{{ orderNumber }} of {{ date|date('d.m.Y') }}
+        <Badge label="Paid" tone="success" />
+    </Text>
+
+    <Card title="Your order">
+        <OrderSummary :items="items" :discount="discount" :currency="currency" />
+        <Slot name="footer">Delivery: {{ delivery }}</Slot>
+    </Card>
+
+    <Button :href="trackingUrl" class="button">Track the parcel</Button>
+
+    <Slot name="footer">
+        <Text class="small">Store.io, 10 Main St, Berlin</Text>
+    </Slot>
+</Layout>

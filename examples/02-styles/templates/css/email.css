@@ -1,0 +1,27 @@
+/* Moved into style="" of the tags. A rule here beats the defaults of the built-in components (.lp-*). */
+
+/* The boxes. Their padding, background, radius, gap and width are read by the engine: Outlook gets them as attributes,
+   the widths of the columns inside are counted from them */
+.page { padding: 32px 16px; background-color: var(--color-background); font-family: Helvetica, Arial, sans-serif; color: #3f3f46; }
+.sheet { padding: 32px; background-color: var(--color-surface); border-radius: 12px; gap: 24px; }
+.footer { padding: 16px 32px; text-align: center; }
+
+.title { font-size: 26px; line-height: 34px; color: #18181b; }
+.lead { font-size: 16px; color: #52525b; }
+
+/* .articles .Column: every column of the row */
+.articles { gap: 24px 16px; }
+.articles .Column { width: 50%; gap: 8px; }
+.article-image { border-radius: 8px; }
+.article-title { font-size: 17px; line-height: 24px; color: #18181b; }
+.article-text { font-size: 14px; line-height: 22px; }
+.more { font-weight: bold; color: #4f46e5; }
+
+.button { padding: 12px 24px; background-color: #4f46e5; border-radius: 6px; text-align: center; font-size: 16px; font-weight: bold; }
+.small { margin: 0; font-size: 12px; line-height: 18px; color: #71717a; }
+
+/* Stays in <style>: !important, or the inlined styles would win */
+@media (max-width: 600px) {
+    .sheet { padding: 24px 16px !important; }
+    .title { font-size: 22px !important; line-height: 30px !important; }
+}

@@ -1,0 +1,29 @@
+{# Template of src/OrderSummary.php: the items, the discount and the total it counted.
+   nostack: the price stays on the right of its item on phones too #}
+<Section>
+    {% for item in this.items %}
+        <Row nostack>
+            <Column class="line">
+                <Text class="item">{{ item.name }}</Text>
+                <Text class="muted">{{ item.quantity }} × <Price :amount="item.price" :currency="this.currency" class="price-plain" /></Text>
+            </Column>
+            <Column class="line line-price">
+                <Price :amount="item.quantity * item.price" :currency="this.currency" />
+            </Column>
+        </Row>
+    {% endfor %}
+
+    <Hr class="divider" />
+
+    {% if this.discount > 0 %}
+        <Row nostack>
+            <Column class="line">Discount</Column>
+            <Column class="line line-price">−<Price :amount="this.discount" :currency="this.currency" /></Column>
+        </Row>
+    {% endif %}
+
+    <Row nostack>
+        <Column class="line total">Total, {{ this.quantity }} items</Column>
+        <Column class="line line-price total"><Price :amount="this.total" :currency="this.currency" /></Column>
+    </Row>
+</Section>

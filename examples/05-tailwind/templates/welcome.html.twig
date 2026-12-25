@@ -1,0 +1,26 @@
+<Html lang="en">
+    <Head title="Welcome" />
+    <Body class="px-4 py-8 bg-zinc-100 font-sans text-zinc-700">
+        <Preview>Your account is ready</Preview>
+
+        {# gap-6: the space between the blocks, no margins of their own #}
+        <Container class="p-8 mobile:p-4 bg-surface rounded-xl gap-6">
+            <Heading class="text-3xl font-bold text-heading mobile:text-2xl">Welcome, {{ name }}!</Heading>
+            <Text class="text-base leading-6">Your account is ready. Three steps to send the first e-mail:</Text>
+
+            {# Columns are tables: no flex, no grid #}
+            <Row class="gap-4">
+                {% for step in steps %}
+                    <Column class="w-1/3 gap-1">
+                        <Text class="text-sm font-bold text-primary">{{ loop.index }}. {{ step.title }}</Text>
+                        <Text class="text-sm leading-5 text-zinc-500">{{ step.text }}</Text>
+                    </Column>
+                {% endfor %}
+            </Row>
+
+            <Button :href="url" class="px-6 py-3 rounded-lg hover:underline">Open the dashboard</Button>
+
+            <Text class="text-xs text-zinc-500">If you did not sign up, ignore this e-mail.</Text>
+        </Container>
+    </Body>
+</Html>

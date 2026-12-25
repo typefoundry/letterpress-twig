@@ -1,0 +1,28 @@
+{#
+    Markdown in two ways: the text of the template, and the text from the data (:text="body").
+    The substitutions of the mail service and Twig work inside; the tags get the classes of the built-in components.
+#}
+<Html lang="en" syntax="simple">
+    <Head :title="title">
+        <Style>.sheet { padding: 32px; background-color: var(--color-surface); }</Style>
+    </Head>
+    <Body>
+        <Container class="sheet">
+            <Markdown>
+                ## {{ title }}
+
+                Hi **[[Name|there]]**, here is what changed this month.
+                The full list is [on the site]([[ChangelogUrl]]).
+            </Markdown>
+
+            <Markdown :text="body" />
+
+            <Markdown>
+                ---
+
+                Questions? Write to `support@example.com`.
+                <Anchor :href="email_unsubscribe_url()">Unsubscribe</Anchor>
+            </Markdown>
+        </Container>
+    </Body>
+</Html>

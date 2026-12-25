@@ -1,0 +1,16 @@
+{#
+    <Card title="...">
+        the content
+        <Slot name="footer">the footer</Slot>
+    </Card>
+#}
+{% props title = '' -%}
+<Section class="card">
+    {% if title %}
+        <Heading h3 class="card-title">{{ title }}</Heading>
+    {% endif %}
+    {{ content }}
+    {% if slots.footer is not empty %}
+        <Text class="card-footer">{{ slots.footer }}</Text>
+    {% endif %}
+</Section>

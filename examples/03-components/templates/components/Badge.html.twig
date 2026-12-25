@@ -1,0 +1,6 @@
+{#
+    <Badge label="Paid" tone="success" />
+    label: required; tone: neutral | success | warning
+#}
+{% props label, tone = 'neutral' -%}
+<span {{ attributes.defaults({class: 'badge badge-' ~ tone}) }}>{{ label }}</span>
