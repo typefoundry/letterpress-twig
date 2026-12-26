@@ -395,6 +395,24 @@ final class DocumentedIssuesTest extends TestCase
         self::assertMatchesRegularExpression('/<p class="lp-text lp-dc-ffffff text-sm" style="[^"]*color: #ffffff;[^"]*">c/', $html);
     }
 
+    public function testNoTwoClosingBracesInTheStyles(): void
+    {
+        // Outlook.com and the Outlook apps drop every rule after "}}"
+        $css = '<Style>@media (max-width: 600px) { .a { color: red !important; } } .a:hover { color: blue; } @media print { .a { color: blue; } }</Style>';
+        $html = $this->render($css, '<Text class="a">Hi</Text><DarkOnly>D</DarkOnly>')->html;
+        self::assertStringContainsString('} }', $html);
+        self::assertStringNotContainsString('}}', $html);
+    }
+
+    public function testNoBgcolorOfAGradient(): void
+    {
+        $css = '<Style>.a { background: linear-gradient(#ffffff, #000000); } .b { background: #ff0000; }</Style>';
+        $html = $this->render($css, '<Section class="a">A</Section><Section class="b">B</Section>')->html;
+        self::assertStringNotContainsString('bgcolor="linear', $html);
+        self::assertStringContainsString('linear-gradient(#ffffff', $html);
+        self::assertStringContainsString('bgcolor="#ff0000"', $html);
+    }
+
     public function testWhatAForwardInOutlookKeeps(): void
     {
         // The editor of the new Outlook copies the sides of a link that is a block to a box around it
