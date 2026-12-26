@@ -209,9 +209,9 @@ final class DocumentedIssuesTest extends TestCase
         // As a <Text> does: a dark section needs no rule of its own for the paragraphs of a Markdown in it
         $html = $this->render('<Style>.night { background-color: #0d0d17; color: #c3c3d9; }</Style>', '<Section class="night"><Markdown>'."\n## Title\n\nText\n\n- item\n".'</Markdown></Section>')->html;
 
-        self::assertMatchesRegularExpression('/<h2 class="lp-heading lp-h2" style="[^"]*color: #c3c3d9;/', $html);
-        self::assertMatchesRegularExpression('/<p class="lp-text" style="[^"]*color: #c3c3d9;/', $html);
-        self::assertMatchesRegularExpression('/<li style="[^"]*color: #c3c3d9;/', $html);
+        self::assertMatchesRegularExpression('/<h2 class="lp-heading lp-h2 lp-dc-c3c3d9" style="[^"]*color: #c3c3d9;/', $html);
+        self::assertMatchesRegularExpression('/<p class="lp-text lp-dc-c3c3d9" style="[^"]*color: #c3c3d9;/', $html);
+        self::assertMatchesRegularExpression('/<li class="lp-dc-c3c3d9" style="[^"]*color: #c3c3d9;/', $html);
     }
 
     public function testATableOfCardsKeepsItsTotalsLines(): void
@@ -392,7 +392,7 @@ final class DocumentedIssuesTest extends TestCase
         // text-white/80 and an @utility with a color keep their own color; text-sm takes the one of the section
         self::assertMatchesRegularExpression('/<p class="lp-text text-white-80" style="[^"]*color: rgba\(255,255,255,\.8\);[^"]*">a/', $html);
         self::assertMatchesRegularExpression('/<p class="lp-text brand-ink" style="[^"]*color: #7c2d12;[^"]*">b/', $html);
-        self::assertMatchesRegularExpression('/<p class="lp-text text-sm" style="[^"]*color: #ffffff;[^"]*">c/', $html);
+        self::assertMatchesRegularExpression('/<p class="lp-text lp-dc-ffffff text-sm" style="[^"]*color: #ffffff;[^"]*">c/', $html);
     }
 
     public function testTheBorderOfTheClassOfAButtonIsDrawnOnce(): void
