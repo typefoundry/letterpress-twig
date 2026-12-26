@@ -47,7 +47,7 @@ final class SyntaxTest extends TestCase
         $html = self::email('<Section class="stack"><Text>A</Text><MobileOnly><Text>B</Text></MobileOnly></Section>', '.stack { gap: 8px; } @media (max-width: 600px) { .stack { gap: 4px !important; } }')->html;
 
         // The gap of B is inside MobileOnly: hidden with it on the desktop
-        self::assertMatchesRegularExpression('/lp-mobile-only[^>]*>\s*<table[^>]*lp-gap lp-mh-4/', $html);
+        self::assertMatchesRegularExpression('/lp-mobile-only[^>]*><tr><td>\s*<table[^>]*lp-gap lp-mh-4/', $html);
     }
 
     public function testGapOfAClass(): void

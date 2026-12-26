@@ -395,6 +395,22 @@ final class DocumentedIssuesTest extends TestCase
         self::assertMatchesRegularExpression('/<p class="lp-text lp-dc-ffffff text-sm" style="[^"]*color: #ffffff;[^"]*">c/', $html);
     }
 
+    public function testWhatAForwardInOutlookKeeps(): void
+    {
+        // The editor of the new Outlook copies the sides of a link that is a block to a box around it
+        $css = '<Style>.b { padding: 12px 22px; } @media (max-width: 600px) { .m { padding: 10px 8px !important; } }</Style>';
+        foreach (['width="220"', 'width="full"'] as $width) {
+            $html = $this->render($css, '<Button href="https://example.com" class="b" '.$width.'>Hi</Button>')->html;
+            self::assertMatchesRegularExpression('/<a [^>]*[ "]padding: 12px 0 12px 0;[^>]*><span style="display: inline-block; padding: 0 22px 0 22px;">Hi<\/span>/', $html);
+        }
+        // Not where the sides would add up, nor without a width
+        foreach (['class="b m" width="220"', 'class="b"'] as $attributes) {
+            self::assertStringNotContainsString('<span', $this->render($css, '<Button href="https://example.com" '.$attributes.'>Hi</Button>')->html, $attributes);
+        }
+        // ...and drops the display: none of a <div>, not of a table
+        self::assertMatchesRegularExpression('/<table [^>]*class="lp-mobile-only" style="display: none; mso-hide: all;"><tr><td><div [^>]*id="x"/', $this->render('', '<MobileOnly id="x">M</MobileOnly>')->html);
+    }
+
     public function testTheBorderOfTheClassOfAButtonIsDrawnOnce(): void
     {
         $html = $this->render('<Style>.ghost { padding: 11px 21px; border: 1px solid #c6ff3d; }</Style>', '<Button href="https://example.com" class="ghost">Hi</Button>')->html;

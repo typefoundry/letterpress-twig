@@ -382,7 +382,7 @@ final class BuiltinComponentsTest extends TestCase
         // on-primary has no dark color: no class
         self::assertStringContainsString('class="lp-button" style=', $html);
         self::assertStringContainsString('<img src="https://a.test/logo.png" alt="Logo" width="120" class="lp-img lp-light-only">', $html);
-        self::assertStringContainsString('<!--[if !mso]><!--><div class="lp-dark-only" style="display: none; max-height: 0; overflow: hidden; mso-hide: all;"><img src="https://a.test/logo-white.png"', $html);
+        self::assertStringContainsString('<!--[if !mso]><!--><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="lp-dark-only" style="display: none; mso-hide: all;"><tr><td><img src="https://a.test/logo-white.png"', $html);
         self::assertStringContainsString('<div class="lp-light-only">L</div>', $html);
     }
 
@@ -505,7 +505,7 @@ final class BuiltinComponentsTest extends TestCase
         self::assertSame(1, substr_count($html, 'bgcolor="#f4f4f5" style="background-color: #f4f4f5;"'));
         self::assertStringContainsString('<tfoot class="lp-table-foot">', $html);
         self::assertStringContainsString('class="lp-table lp-table-cards"', $html);
-        self::assertStringContainsString('<span class="lp-table-label" style="display: none; mso-hide: all; font-weight: bold;">Price: </span>20', $html);
+        self::assertStringContainsString('<span class="lp-table-label" style="display: none; mso-hide: all; font-size: 0; font-weight: bold;">Price: </span>20', $html);
     }
 
     public function testTableWithOwnRows(): void
