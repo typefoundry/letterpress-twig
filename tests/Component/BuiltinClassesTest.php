@@ -8,6 +8,7 @@ use Typefoundry\Letterpress\Component\AsEmailComponent;
 use Typefoundry\Letterpress\Component\BuiltinComponents;
 use Typefoundry\Letterpress\Component\ComponentRegistry;
 use Typefoundry\Letterpress\Components\Main\Button;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Twig\BuiltinTemplates;
 use Typefoundry\Letterpress\Twig\EmailRendererBuilder;
@@ -42,7 +43,7 @@ final class BuiltinClassesTest extends TestCase
 
     public function testABuiltinComponentKeepsTheThisOfTheTemplate(): void
     {
-        $renderer = EmailRendererBuilder::create()
+        $renderer = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
             ->addTemplatePath(__DIR__.'/templates')
             ->addComponent(Total::class)
             ->build();

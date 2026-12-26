@@ -8,6 +8,7 @@ use Twig\Loader\ArrayLoader;
 use Typefoundry\Letterpress\Component\BuiltinComponents;
 use Typefoundry\Letterpress\Component\ComponentContextFactory;
 use Typefoundry\Letterpress\Component\ComponentRegistry;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Theme\Theme;
 use Typefoundry\Letterpress\Twig\BuiltinTemplates;
 use Typefoundry\Letterpress\Twig\EmailComponentExtension;
@@ -383,7 +384,7 @@ final class SyntaxTest extends TestCase
      */
     private static function email(string $body, string $css = ''): \Typefoundry\Letterpress\RenderedEmail
     {
-        return EmailRendererBuilder::create()->build()->renderString(
+        return EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->build()->renderString(
             '<Html><Head>'.('' !== $css ? '<Style>'.$css.'</Style>' : '').'</Head><Body><Container>'.$body.'</Container></Body></Html>',
         );
     }

@@ -60,7 +60,7 @@ final class EmailRendererTest extends TestCase
         self::assertStringContainsString('</tr>{% endfor %}</table>', $html);
         self::assertStringContainsString('href="{{ item.url }}"', $html);
         self::assertStringContainsString('{{ item.name }}</a>', $html);
-        self::assertMatchesRegularExpression('/<td class="cell" style="padding: 8px; background-color: #ffffff;" bgcolor="#ffffff">/', $html);
+        self::assertMatchesRegularExpression('/<td class="cell" style="padding:8px;background-color:#ffffff" bgcolor="#ffffff">/', $html);
     }
 
     public function testVelocitySurvivesInlining(): void
@@ -228,7 +228,7 @@ final class EmailRendererTest extends TestCase
 
         self::assertStringNotContainsString('<html', $html);
         // bgcolor is added by the inliner to any element with a background, as Outlook takes it from there
-        self::assertStringContainsString('<p class="cell" style="padding: 8px; background-color: #ffffff;" bgcolor="#ffffff">x</p>', $html);
+        self::assertStringContainsString('<p class="cell" style="padding:8px;background-color:#ffffff" bgcolor="#ffffff">x</p>', $html);
     }
 
     public function testTailwind(): void
@@ -242,8 +242,8 @@ final class EmailRendererTest extends TestCase
             new TailwindCssProvider(),
         )->render('email.html.twig', [], TemplateSyntax::NONE);
 
-        self::assertStringContainsString('padding: 16px', $html);
-        self::assertStringContainsString('color: #2b7fff', $html);
+        self::assertStringContainsString('padding:16px', $html);
+        self::assertStringContainsString('color:#2b7fff', $html);
         // Minified: no space after the colon
         self::assertMatchesRegularExpression('/@media \(min-width: ?640px\)/', $html);
         self::assertStringNotContainsString('var(', $html);

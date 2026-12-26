@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Twig\Tests\Twig;
 
 use PHPUnit\Framework\TestCase;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Theme\Theme;
 use Typefoundry\Letterpress\Twig\EmailRendererBuilder;
 
@@ -76,7 +77,7 @@ final class RowBoxTest extends TestCase
 
     private function html(string $css, string $body): string
     {
-        return EmailRendererBuilder::create()->setTheme(new Theme())->build()
+        return EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->setTheme(new Theme())->build()
             ->renderString('<Html><Head><Style>'.$css.'</Style></Head><Body><Container>'.$body.'</Container></Body></Html>')->html;
     }
 }

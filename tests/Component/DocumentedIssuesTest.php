@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Twig\Tests\Component;
 
 use PHPUnit\Framework\TestCase;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\RenderedEmail;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Theme\Theme;
@@ -159,7 +160,7 @@ final class DocumentedIssuesTest extends TestCase
 
     public function testTheColorSchemeOfTheTheme(): void
     {
-        $render = static fn (Theme $theme): string => EmailRendererBuilder::create()->setTheme($theme)->build()
+        $render = static fn (Theme $theme): string => EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->setTheme($theme)->build()
             ->renderString('<Html><Head></Head><Body><Text>a</Text></Body></Html>')->html;
 
         // Dark colors: "light dark", the clients that read it do not invert the e-mail
@@ -438,7 +439,7 @@ final class DocumentedIssuesTest extends TestCase
 
     public function testAComponentOfTheApplicationCanBeABox(): void
     {
-        $renderer = EmailRendererBuilder::create()->enableTailwind()->addComponent(Panel::class)->build();
+        $renderer = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->enableTailwind()->addComponent(Panel::class)->build();
         $html = $renderer->renderString('<Html><Body><Panel class="p-6 bg-[#eef2ff]">Hi</Panel></Body></Html>')->html;
 
         // Its Tailwind classes are its props, as of a built-in box: the padding and the bgcolor of Outlook
@@ -455,7 +456,7 @@ final class DocumentedIssuesTest extends TestCase
 
     private function renderer(): EmailRenderer
     {
-        return self::$renderer ??= EmailRendererBuilder::create()
+        return self::$renderer ??= EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
             ->setTheme(new Theme(darkColors: ['background' => '#09090b', 'surface' => '#18181b', 'text' => '#e4e4e7', 'heading' => '#f4f4f5', 'border' => '#27272a', 'success' => '#4ade80']))
             ->enableTailwind('@utility brand-ink { color: #7c2d12; }')
             ->build();

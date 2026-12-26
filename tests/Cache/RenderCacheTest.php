@@ -4,6 +4,7 @@ namespace Typefoundry\Letterpress\Twig\Tests\Cache;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Infrastructure\Cache\RenderCache;
 use Typefoundry\Letterpress\Infrastructure\Css\Tailwind\TailwindCssProvider;
 use Typefoundry\Letterpress\Inspection\Profile\RenderProfile;
@@ -121,7 +122,7 @@ final class RenderCacheTest extends TestCase
      */
     private function render(ArrayAdapter $pool, array $context, TemplateSyntax $syntax = TemplateSyntax::SIMPLE, string $html = RenderCache::HTML_SUBSTITUTIONS): RenderedEmail
     {
-        return EmailRendererBuilder::create()
+        return EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
             ->addTemplatePath(self::$directory)
             ->enableTailwind()
             ->setCache($pool, $html)

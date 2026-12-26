@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Twig\Tests\Twig;
 
 use PHPUnit\Framework\TestCase;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Twig\EmailRendererBuilder;
 
 /**
@@ -33,7 +34,7 @@ final class StyleTest extends TestCase
 
     public function testTheStylesheetOfOneEmail(): void
     {
-        $renderer = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build();
+        $renderer = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build();
 
         $with = $renderer->renderHtmlAndText('with.html.twig', [], \Typefoundry\Letterpress\TemplateSyntax::NONE);
         // Its classes on a box are the props; the others inlined over the theme
@@ -51,7 +52,7 @@ final class StyleTest extends TestCase
     {
         file_put_contents($this->directory.'/inline.html.twig', '<Html><Head title="Hi"><Meta name="x-campaign" content="welcome" /><Style>.note { padding: 12px; } .a > .b { color: #ff0000; }</Style></Head><Body><Container><Section class="note">x</Section></Container></Body></Html>');
         try {
-            $rendered = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build()->renderHtmlAndText('inline.html.twig', [], \Typefoundry\Letterpress\TemplateSyntax::NONE);
+            $rendered = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build()->renderHtmlAndText('inline.html.twig', [], \Typefoundry\Letterpress\TemplateSyntax::NONE);
         } finally {
             @unlink($this->directory.'/inline.html.twig');
         }
@@ -67,7 +68,7 @@ final class StyleTest extends TestCase
     {
         file_put_contents($this->directory.'/subject.html.twig', '<Html lang="ru"><Body><Text>x</Text></Body></Html>');
         try {
-            $html = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build()->render(new SubjectEmail());
+            $html = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build()->render(new SubjectEmail());
         } finally {
             @unlink($this->directory.'/subject.html.twig');
         }
@@ -80,7 +81,7 @@ final class StyleTest extends TestCase
     {
         file_put_contents($this->directory.'/links.html.twig', '<Html><Body><Anchor :href="email_unsubscribe_url()">Unsubscribe</Anchor> <Anchor :href="email_substitution(\'Url\')">x</Anchor> <Anchor :href="url">y</Anchor></Body></Html>');
         try {
-            $renderer = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build();
+            $renderer = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build();
             $simple = $renderer->render('links.html.twig', ['url' => 'https://a.test/{{Evil}}'], \Typefoundry\Letterpress\TemplateSyntax::SIMPLE);
             $velocity = $renderer->render('links.html.twig', ['url' => 'https://a.test/'], \Typefoundry\Letterpress\TemplateSyntax::VELOCITY);
         } finally {
@@ -98,7 +99,7 @@ final class StyleTest extends TestCase
     {
         file_put_contents($this->directory.'/subject.html.twig', '<Html><Head /><Body><Text>x</Text></Body></Html>');
         try {
-            $html = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build()->render(new SubjectEmail());
+            $html = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build()->render(new SubjectEmail());
         } finally {
             @unlink($this->directory.'/subject.html.twig');
         }
@@ -108,7 +109,7 @@ final class StyleTest extends TestCase
 
     public function testAStylesheetThatIsNotFound(): void
     {
-        $rendered = EmailRendererBuilder::create()->addTemplatePath($this->directory)->build()->renderHtmlAndText('missing.html.twig', [], \Typefoundry\Letterpress\TemplateSyntax::NONE);
+        $rendered = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))->addTemplatePath($this->directory)->build()->renderHtmlAndText('missing.html.twig', [], \Typefoundry\Letterpress\TemplateSyntax::NONE);
 
         self::assertContains('<Style href="css/nope.css"> is not found', array_map(static fn ($warning): string => $warning->message, $rendered->warnings));
     }

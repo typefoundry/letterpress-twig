@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Twig\Tests\Twig;
 
 use PHPUnit\Framework\TestCase;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\Inspection\Lint\EmailWarning;
 use Typefoundry\Letterpress\RenderedEmail;
 use Typefoundry\Letterpress\Theme\Theme;
@@ -84,7 +85,7 @@ final class NewSyntaxRenderingTest extends TestCase
 
     private function render(string $template): RenderedEmail
     {
-        return EmailRendererBuilder::create()
+        return EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
             ->setTheme(new Theme(
                 colors: ['soft' => '#eef2ff'],
                 darkColors: ['soft' => '#1e1b4b'],

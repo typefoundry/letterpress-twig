@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Twig\Tests\Twig;
 
 use PHPUnit\Framework\TestCase;
+use Typefoundry\Letterpress\Css\HtmlMinifier;
 use Typefoundry\Letterpress\TemplateSyntax;
 use Typefoundry\Letterpress\Theme\ThemeCss;
 use Typefoundry\Letterpress\Twig\EmailRendererBuilder;
@@ -19,7 +20,7 @@ final class ThemeCssRenderingTest extends TestCase
         file_put_contents($directory.'/shop.css', '@theme { --color-surface: #fafafa; } @media (prefers-color-scheme: dark) { @theme { --color-surface: #18181b; } } .sheet { padding: 32px; background-color: var(--color-surface); color: var(--color-primary); font-style: italic; } @media (max-width: 600px) { .sheet { padding: 16px !important; } }');
         file_put_contents($directory.'/email.html.twig', '<Html><Head /><Body><Container class="sheet"><Text>x</Text></Container></Body></Html>');
         try {
-            $html = EmailRendererBuilder::create()
+            $html = EmailRendererBuilder::create()->setMinify(new HtmlMinifier(compactAttributes: false))
                 ->setTheme(ThemeCss::theme($directory.'/shop.css'))
                 ->addTemplatePath($directory)
                 ->build()

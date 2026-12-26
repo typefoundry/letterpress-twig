@@ -72,7 +72,7 @@ final class EmailRendererBuilder
     private ?string $cacheDirectory = null;
     private bool $debug = false;
     private bool $builtinComponents = true;
-    private bool $minify = true;
+    private bool|HtmlMinifier $minify = true;
     private ?LoggerInterface $logger = null;
     /** @var array{css: string, stateCacheFile: ?string}|null */
     private ?array $tailwind = null;
@@ -217,9 +217,9 @@ final class EmailRendererBuilder
 
     /**
      * The built HTML without the whitespace and comments (but the ones of Outlook), on by default:
-     * Gmail clips an e-mail over 102 KB.
+     * Gmail clips an e-mail over 102 KB. new HtmlMinifier(compactAttributes: false) keeps the classes of the components.
      */
-    public function setMinify(bool $minify): self
+    public function setMinify(bool|HtmlMinifier $minify): self
     {
         $this->minify = $minify;
 
@@ -338,7 +338,7 @@ final class EmailRendererBuilder
         return new EmailRenderer(
             $twig,
             [...$cssProviders, ...$this->cssProviders],
-            minifier: $this->minify ? new HtmlMinifier() : null,
+            minifier: true === $this->minify ? new HtmlMinifier() : ($this->minify ?: null),
             logger: $this->logger,
             utm: new UtmTagger($this->utmParameters, $this->utmDomains),
             cache: $cache,
