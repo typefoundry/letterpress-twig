@@ -47,7 +47,7 @@ final class DocumentedIssuesTest extends TestCase
     {
         $html = $this->render('', '<Text><Code class="bg-primary">a</Code></Text><Code code="x" language="php" class="my-0" />')->html;
 
-        self::assertStringContainsString('.lp-code-inline:not(.lp-code-own-bg)', $html);
+        self::assertStringContainsString('.lp-code-bg{', $html);
         self::assertStringContainsString('class="lp-code-inline bg-primary lp-code-own-bg"', $html);
         self::assertMatchesRegularExpression('/class="lp-code-highlight my-0" style="[^"]*margin-top: 0px;/', $html);
     }
@@ -63,8 +63,16 @@ final class DocumentedIssuesTest extends TestCase
         self::assertStringContainsString('class="lp-code-inline promo lp-code-own-bg"', $html);
         self::assertStringContainsString('<pre class="lp-code-block note lp-code-own-bg"', $html);
         // A class without a background, and a code without a class: the dark background of the theme
-        self::assertStringContainsString('class="lp-code-inline bold"', $html);
-        self::assertStringContainsString('<pre class="lp-code-block"', $html);
+        self::assertStringContainsString('class="lp-code-inline lp-code-bg bold"', $html);
+        self::assertStringContainsString('<pre class="lp-code-block lp-code-bg"', $html);
+    }
+
+    public function testTheCodeOfMarkdownSwitchesInTheDarkMode(): void
+    {
+        $html = $this->render('', "<Markdown>\nRun `composer install`\n</Markdown>")->html;
+
+        self::assertStringContainsString('class="lp-code-inline lp-code-bg"', $html);
+        self::assertStringNotContainsString(':not(', $html);
     }
 
     public function testTheBodyKeepsABackgroundOfItsOwnInTheDarkMode(): void
@@ -73,12 +81,13 @@ final class DocumentedIssuesTest extends TestCase
         $css = '<Style>.own { background-color: #4a0f1e; color: #f7f2ea; } .token { background-color: var(--color-surface); }</Style>';
 
         $own = $this->render($css, '<Text>a</Text>', page: ' class="own"')->html;
-        self::assertStringContainsString('.lp-body:not(.lp-own-bg)', $own);
-        self::assertSame(2, substr_count($body($own), 'lp-own-bg'));
-        self::assertStringContainsString('lp-own-color', $body($own));
+        self::assertStringContainsString('.lp-page-bg', $own);
+        self::assertStringNotContainsString('lp-page-', $body($own));
         // A token switches by the class of the token, and a page without a background has the one of the theme
         self::assertStringContainsString('lp-bg-surface', $body($this->render($css, '<Text>a</Text>', page: ' class="token"')->html));
-        self::assertStringNotContainsString('lp-own', $body($this->render('', '<Text>a</Text>')->html));
+        $theme = $body($this->render('', '<Text>a</Text>')->html);
+        self::assertSame(2, substr_count($theme, 'lp-page-bg'));
+        self::assertStringContainsString('lp-page-color', $theme);
     }
 
     public function testButtonIsPlacedAsTheContentOfTheBoxAround(): void
@@ -371,7 +380,7 @@ final class DocumentedIssuesTest extends TestCase
 
     public function testBorderClassOutOfABoxIsSolid(): void
     {
-        self::assertMatchesRegularExpression('/<pre class="lp-code-block border border-primary" style="[^"]*border-style: solid; border-width: 1px;/', $this->render('', '<Code code="x" class="border border-primary" />')->html);
+        self::assertMatchesRegularExpression('/<pre class="lp-code-block lp-code-bg border border-primary" style="[^"]*border-style: solid; border-width: 1px;/', $this->render('', '<Code code="x" class="border border-primary" />')->html);
     }
 
     public function testDarkClassesOfTailwindInOutlookCom(): void
