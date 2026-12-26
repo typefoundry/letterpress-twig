@@ -8,6 +8,7 @@ use Twig\Extension\GlobalsInterface;
 use Twig\Markup;
 use Twig\Template;
 use Twig\TemplateWrapper;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Typefoundry\Letterpress\Component\BuiltinComponents;
 use Typefoundry\Letterpress\Component\ComponentAttributes;
@@ -436,12 +437,17 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
 
     public function getNodeVisitors(): array
     {
-        return [new ComponentLoopNodeVisitor()];
+        return [new ComponentLoopNodeVisitor(), new HtmlSafeNodeVisitor()];
     }
 
     public function getTokenParsers(): array
     {
         return [new EmailComponentTokenParser(), new PropsTokenParser()];
+    }
+
+    public function getFilters(): array
+    {
+        return [new TwigFilter(HtmlSafeNodeVisitor::FILTER, $this->dataEscaper->neutralizeHtml(...), self::SAFE)];
     }
 
     public function getFunctions(): array
