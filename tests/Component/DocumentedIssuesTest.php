@@ -329,6 +329,56 @@ final class DocumentedIssuesTest extends TestCase
         self::assertStringNotContainsString('.Button', $html);
     }
 
+    /**
+     * @return iterable<string, array{string, string, string, int}>
+     */
+    public static function rulesOfTheNamesOfTheBoxes(): iterable
+    {
+        yield 'Section' => ['Section', '<Section>a</Section>', '', 1];
+        yield 'Container' => ['Container', 'a', '', 1];
+        yield 'Body' => ['Body', 'a', '', 1];
+        yield 'Background' => ['Background', '<Background image="https://a.test/a.png">a</Background>', '', 1];
+        $columns = '<Column class="one">a</Column><Column>b</Column></Row>';
+        foreach (['' => 'Row', 'nostack' => 'Row nostack', 'noequal' => 'Row noequal', 'noequal nostack' => 'Row noequal nostack'] as $name => $row) {
+            yield "Column, $name" => ['Column', "<$row>$columns", '', 2];
+            yield "Column with a box, $name" => ['Column', "<$row>$columns", '.Column { padding: 8px; background-color: #eef2ff; }', 2];
+            // As a class of the row: of each of its columns
+            yield "Row, $name" => ['Row', "<$row>$columns", '', 2];
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('rulesOfTheNamesOfTheBoxes')]
+    public function testTheRuleOfTheNameOfABoxIsAllItsLook(string $component, string $body, string $css, int $count): void
+    {
+        $rule = ".$component { letter-spacing: 3px; box-shadow: 0 1px 2px #000000; }";
+        $html = $this->render("<Style>.one { letter-spacing: 1px; } $css $rule @media (max-width: 600px) { .$component { letter-spacing: 2px !important; } }</Style>", $body)->html;
+
+        // Once for each box, on the element of its class
+        self::assertSame($count, preg_match_all('/<td[^>]*box-shadow: 0 1px 2px #000000/', $html), $html);
+        self::assertSame($count, substr_count($html, 'box-shadow'));
+        if (str_contains($body, 'class="one"')) {
+            // A class of the tag wins
+            self::assertSame(1, preg_match_all('/<td[^>]*letter-spacing: 1px[^>]*box-shadow|<td[^>]*box-shadow[^>]*letter-spacing: 1px/', $html));
+            self::assertSame(1, substr_count($html, 'letter-spacing: 3px'));
+        }
+        self::assertMatchesRegularExpression('/\.lp-\w+(?:-cell)?\s*\{\s*letter-spacing:\s*2px\s*!important/', $html);
+        self::assertStringNotContainsString(".$component", $html);
+
+        // The rule of a box changes no other box
+        $other = 'Section' === $component ? 'Column' : 'Section';
+        self::assertStringNotContainsString('box-shadow', $this->render("<Style>$css .$other { box-shadow: 0 1px 2px #000000; }</Style>", $body)->html);
+    }
+
+    public function testTheRuleOfTheRowsLeavesTheSizesOfTheirColumns(): void
+    {
+        $body = '<Row><Column>a</Column><Column>b</Column></Row>';
+        $html = $this->render('<Style>.Row { width: 300px; margin: 4px; letter-spacing: 1px; } .note.Section, .Section .x { height: 4px; }</Style>', $body)->html;
+
+        self::assertStringNotContainsString('300px', $html);
+        self::assertStringNotContainsString('margin: 4px', $html);
+        self::assertSame(2, substr_count($html, 'letter-spacing: 1px'));
+    }
+
     public function testHrWithADashedLineAndADarkColorOfItsOwn(): void
     {
         $html = $this->render('', '<Hr class="border-dashed dark:border-success" />')->html;
