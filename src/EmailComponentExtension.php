@@ -13,6 +13,7 @@ use Twig\TwigFunction;
 use Typefoundry\Letterpress\Component\BuiltinComponents;
 use Typefoundry\Letterpress\Component\ComponentAttributes;
 use Typefoundry\Letterpress\Component\ComponentContextFactory;
+use Typefoundry\Letterpress\Component\ComponentRegistry;
 use Typefoundry\Letterpress\Component\PropsChecker;
 use Typefoundry\Letterpress\Component\PropsPipeline;
 use Typefoundry\Letterpress\Component\PropsResolver;
@@ -97,6 +98,9 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
 
     /** @var list<array<string, mixed>> the contexts of the bodies of the components rendered in PHP, the innermost last */
     private array $layouts = [];
+
+    /** The object of the next component, printed by {{ block }}: not made of the props */
+    private ?object $object = null;
 
     /** The <Html> of the e-mail being rendered: its theme, its template engine, its UTM parameters */
     private ?Html $html = null;
@@ -276,6 +280,32 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
     public function getTagTrace(): TagTrace
     {
         return $this->tagTrace;
+    }
+
+    /**
+     * {{ value }}: the data escaped, a component of the application rendered.
+     *
+     * @internal
+     */
+    public function escape(Environment $twig, mixed $value, ?string $charset = null): mixed
+    {
+        return ComponentRegistry::isComponent($value) ? $this->renderObject($twig, $value) : $this->dataEscaper->escapeHtml($value, $charset);
+    }
+
+    /**
+     * {{ block }}, an object with #[AsEmailComponent] made by the application: rendered as its tag, in the layout of
+     * the place it is printed in.
+     */
+    private function renderObject(Environment $twig, object $component): string
+    {
+        $name = $this->componentContextFactory->ofObject($component)->name;
+        $template = $twig->createTemplate(\sprintf("{%% %s '%s' %%}{%% %s %%}", EmailComponentTokenParser::TAG, addcslashes($name, "'\\"), EmailComponentTokenParser::END_TAG));
+        $this->object = $component;
+        try {
+            return $template->render([self::SYNTAX_VARIABLE => $this->dataEscaper->syntax(), ...$this->currentLayout()]);
+        } finally {
+            $this->object = null;
+        }
     }
 
     /**
@@ -512,6 +542,10 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
      */
     public function createComponentContext(string $name, array $props, array $outerContext): array
     {
+        [$object, $this->object] = [$this->object, null];
+        if (null !== $object) {
+            $props = get_object_vars($object);
+        }
         // A component with a class: its props are known here; an anonymous one: by its {% props %} (checkProps())
         $classProps = $this->componentContextFactory->classProps($name);
         $class = $this->componentContextFactory->getMetadata($name)->class;
@@ -530,7 +564,7 @@ final class EmailComponentExtension extends AbstractExtension implements Globals
         );
         $props = $resolved['props'];
 
-        $context = $this->componentContextFactory->create($name, $props, $outerContext);
+        $context = $this->componentContextFactory->create($name, $props, $outerContext, $object);
         // The props of the look of a built-in component: attributes of the HTML, as if it had no such props
         if ([] !== $resolved['attributes'] && ($context['attributes'] ?? null) instanceof ComponentAttributes) {
             $context['attributes'] = new ComponentAttributes([...$context['attributes']->all(), ...$resolved['attributes']]);

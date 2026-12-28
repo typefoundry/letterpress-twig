@@ -44,8 +44,9 @@ final class EmailEnvironmentFactory
         }
 
         $escaper = $twig->getRuntime(EscaperRuntime::class);
-        // HTML escaping with the data neutralized for the template engine of the e-mail
-        $escaper->setEscaper(DataEscaper::STRATEGY, $extension->getDataEscaper()->escapeHtml(...));
+        // HTML escaping with the data neutralized for the template engine of the e-mail; {{ block }}, an object with
+        // #[AsEmailComponent], is rendered as its tag
+        $escaper->setEscaper(DataEscaper::STRATEGY, static fn (mixed $value, ?string $charset = null): mixed => $extension->escape($twig, $value, $charset));
         $escaper->addSafeClass(ComponentAttributes::class, ['html', DataEscaper::STRATEGY]);
         // {{ content }} of a component: the HTML of its body
         $escaper->addSafeClass(Slot::class, ['all']);
