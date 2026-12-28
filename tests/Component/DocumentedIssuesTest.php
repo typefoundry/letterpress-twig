@@ -301,6 +301,34 @@ final class DocumentedIssuesTest extends TestCase
         self::assertStringNotContainsString('.Button', $html);
     }
 
+    public function testTheTextStylesOfTheRuleOfTheButtonsAreOnTheirLinks(): void
+    {
+        $html = $this->render(
+            '<Style>.small { font-size: 13px; } .Button, .note { padding: 14px 28px; font-family: "Inter", Arial, sans-serif; font-size: 17px; letter-spacing: 1px; }'
+            .' .hero .Button { font-weight: 400; } .Button:hover { text-decoration: underline !important; }'
+            .' @media (max-width: 600px) { .Button { padding: 10px 20px !important; font-size: 15px !important; } }</Style>',
+            '<Button href="https://e.test/a">a</Button><Button href="https://e.test/b" class="small">b</Button><Section class="hero"><Button href="https://e.test/c">c</Button></Section>',
+        )->html;
+
+        preg_match_all('~<a href="https://e\.test/(\w)"[^>]* style="([^"]*)"~', $html, $m);
+        [$all, $small, $hero] = $m[2];
+        self::assertStringContainsString("font-family: 'Inter',Arial,sans-serif", $all);
+        self::assertStringContainsString('font-size: 17px', $all);
+        self::assertStringContainsString('letter-spacing: 1px', $all);
+        self::assertStringContainsString('font-weight: bold', $all);
+        // A class of the tag wins, wherever its rule is; the rest of the look stays
+        self::assertStringContainsString('font-size: 13px', $small);
+        self::assertStringNotContainsString('17px', $small);
+        self::assertStringContainsString('letter-spacing: 1px', $small);
+        self::assertStringContainsString('font-weight: 400', $hero);
+        // The padding is of the button, once
+        self::assertSame(1, substr_count($all, 'padding:'));
+        // On phones and under the pointer
+        self::assertMatchesRegularExpression('/\.lp-button\s*\{\s*font-size:\s*15px\s*!important;?\s*\}/', $html);
+        self::assertMatchesRegularExpression('/\.lp-button:hover\s*\{\s*text-decoration:\s*underline\s*!important/', $html);
+        self::assertStringNotContainsString('.Button', $html);
+    }
+
     public function testHrWithADashedLineAndADarkColorOfItsOwn(): void
     {
         $html = $this->render('', '<Hr class="border-dashed dark:border-success" />')->html;
